@@ -86,6 +86,7 @@
          'Hãy thử Chrome, Edge hoặc Firefox bản mới, và bật tăng tốc phần cứng trong phần cài đặt.');
     return;
   }
+  var loaded=false;
   var sc=document.createElement('script');
   sc.src='./js/main.js';
   sc.onerror=function(){
@@ -93,15 +94,36 @@
          'Tệp js/main.js không nạp được.',
          'Hãy tải lại trang. Nếu vẫn lỗi, kiểm tra xem tệp js/main.js có tồn tại không.');
   };
+  /* Phân biệt hai kiểu hỏng khác hẳn nhau, vì chúng cần hai cách xử lý ngược nhau:
+     mạng chậm thì phải bảo người chơi ĐỢI, còn mã chạy lỗi thì phải cho họ TẢI LẠI.
+     Bản trước gộp cả hai vào một bộ đếm 12 giây, nên trên mạng chậm nó hiện
+     "Game không khởi động được" kèm nút Thử lại; bấm vào là tải lại 589 KB từ đầu
+     rồi lại chậm y hệt, thành vòng lặp không bao giờ vào được game. */
+  sc.onload=function(){
+    loaded=true;
+    /* Tới đây mã đã về máy và bắt đầu chạy. Còn kẹt nữa thì là lỗi khi chạy,
+       không phải lỗi mạng, nên lúc này tải lại mới có ý nghĩa. */
+    setTimeout(function(){
+      if(document.getElementById('loadmsg'))
+        fail('Game không khởi động được',
+             'Mã game đã tải xong nhưng không chạy được.',
+             'Hãy tải lại trang. Nếu vẫn vậy, mở DevTools bằng F12 rồi xem tab Console để biết lỗi.');
+    },8000);
+  };
   document.body.appendChild(sc);
-  /* Chốt chặn cuối. #loadmsg chỉ biến mất khi game vẽ xong màn hình tiêu đề,
-     nên nếu nó vẫn còn sau 12 giây thì có gì đó đã hỏng mà không ai báo. */
+  /* Vẫn đang tải: chỉ trấn an, KHÔNG báo lỗi và KHÔNG cho nút Thử lại. */
   setTimeout(function(){
-    if(document.getElementById('loadmsg'))
-      fail('Game không khởi động được',
-           'Trang đã tải xong nhưng game không chạy được.',
-           'Hãy tải lại trang. Nếu vẫn vậy, mở DevTools bằng F12 rồi xem tab Console để biết lỗi.');
+    var el=document.getElementById('loadmsg');
+    if(el&&!loaded)el.textContent='Mạng hơi chậm, vẫn đang tải… Bạn cứ để yên trang này.';
   },12000);
+  /* Quá lâu mà mã vẫn chưa về: lúc này mới coi là hỏng thật và cho tải lại,
+     để người chơi không mắc kẹt vĩnh viễn ở dòng trấn an. */
+  setTimeout(function(){
+    if(!loaded)
+      fail('Không tải được mã game',
+           'Mạng quá chậm hoặc đã mất kết nối nên tệp js/main.js chưa về được.',
+           'Kiểm tra lại kết nối rồi bấm Thử lại.');
+  },45000);
 })();
 </script>
 </body>
