@@ -45,10 +45,64 @@
 
 
 <div id="scr"><div class="in" id="scrin">
-  <p class="sub">Đang tải văn phòng…</p>
+  <p class="sub" id="loadmsg">Đang tải văn phòng…</p>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="./js/main.js"></script>
+<!-- Three.js r128 để ngay trong repo. Trước đây nạp từ cdnjs: khi CDN không vào được
+     thì THREE không tồn tại, main.js ném lỗi ở dòng tạo WebGLRenderer, và người chơi
+     mắc kẹt vĩnh viễn ở dòng chữ "Đang tải văn phòng…" mà không biết vì sao. -->
+<script src="./js/vendor/three.min.js"></script>
+<script>
+/* Lớp bảo vệ khởi động: kiểm tra điều kiện trước, rồi mới nạp mã game.
+   Nguyên tắc: không bao giờ để người chơi nhìn màn hình đứng im mà không có lời giải thích. */
+(function(){
+  var shown=false;
+  function fail(title,msg,hint){
+    if(shown)return; shown=true;
+    var el=document.getElementById('scrin'); if(!el)return;
+    el.textContent='';
+    var h=document.createElement('h2'); h.textContent=title;
+    var p=document.createElement('p'); p.textContent=msg;
+    var q=document.createElement('p'); q.className='sub'; q.textContent=hint;
+    var b=document.createElement('button'); b.className='big'; b.textContent='Thử lại';
+    b.addEventListener('click',function(){location.reload();});
+    el.appendChild(h); el.appendChild(p); el.appendChild(q); el.appendChild(b);
+  }
+  function hasWebGL(){
+    try{
+      var c=document.createElement('canvas');
+      return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')));
+    }catch(e){ return false; }
+  }
+  if(typeof THREE==='undefined'){
+    fail('Không tải được thư viện đồ hoạ',
+         'Tệp js/vendor/three.min.js không nạp được nên game chưa khởi động được.',
+         'Nếu bạn tự chạy từ máy mình, kiểm tra xem thư mục js/vendor/ có tệp three.min.js không.');
+    return;
+  }
+  if(!hasWebGL()){
+    fail('Trình duyệt chưa bật WebGL',
+         'Game cần WebGL để dựng hình 3D, nhưng trình duyệt này không tạo được WebGL.',
+         'Hãy thử Chrome, Edge hoặc Firefox bản mới, và bật tăng tốc phần cứng trong phần cài đặt.');
+    return;
+  }
+  var sc=document.createElement('script');
+  sc.src='./js/main.js';
+  sc.onerror=function(){
+    fail('Không tải được mã game',
+         'Tệp js/main.js không nạp được.',
+         'Hãy tải lại trang. Nếu vẫn lỗi, kiểm tra xem tệp js/main.js có tồn tại không.');
+  };
+  document.body.appendChild(sc);
+  /* Chốt chặn cuối. #loadmsg chỉ biến mất khi game vẽ xong màn hình tiêu đề,
+     nên nếu nó vẫn còn sau 12 giây thì có gì đó đã hỏng mà không ai báo. */
+  setTimeout(function(){
+    if(document.getElementById('loadmsg'))
+      fail('Game không khởi động được',
+           'Trang đã tải xong nhưng game không chạy được.',
+           'Hãy tải lại trang. Nếu vẫn vậy, mở DevTools bằng F12 rồi xem tab Console để biết lỗi.');
+  },12000);
+})();
+</script>
 </body>
 </html>

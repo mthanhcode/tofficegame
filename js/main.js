@@ -875,15 +875,17 @@ function endDay(){
   S.mode='summary';hud.hidden=true;dlg.style.display='none';scr.style.display='flex';AU.chord();
   if(checkOverSummary())return;
   const done=S.tasks.filter(k=>k.done).length;
+  const dayName=DAYS[S.day].name,last=S.day>=DAYS.length-1;
+  const shown={e:Math.round(S.e),s:Math.round(S.s),r:Math.round(S.r)};
+  // Chốt ngày và ghi checkpoint trước khi vẽ màn hình tổng kết.
+  if(!last){S.e=clamp(S.e+(S.ot?30:45),0,100);S.s=clamp(S.s-12,0,100);S.day++;save();}
   const quote=pick(['"Hôm nay là một ngày dài. Ngày mai cũng vậy."','"Tắt máy tính là phần thưởng lớn nhất trong ngày."','"Bạn đã trả lời 47 tin nhắn, đọc 0 cuốn sách."','"Trên đường về, bạn vẫn nghe thấy tiếng thông báo trong đầu."']);
-  scrin.innerHTML='<p class="sub">Kết thúc '+DAYS[S.day].name+' · '+fmt(S.min)+'</p><h2>'+(done===S.tasks.length?'Xong hết việc!':'Xong '+done+'/'+S.tasks.length+' việc')+'</h2>'+
+  scrin.innerHTML='<p class="sub">Kết thúc '+dayName+' · '+fmt(S.min)+'</p><h2>'+(done===S.tasks.length?'Xong hết việc!':'Xong '+done+'/'+S.tasks.length+' việc')+'</h2>'+
    '<ul>'+S.tasks.map(k=>'<li>'+(k.done?'Đã xong':'<span class="red">Chưa xong</span>')+' — '+esc(k.name)+'</li>').join('')+'</ul>'+
    (pen?'<p class="red">Việc dở dang: uy tín −'+pen+'</p>':'')+
-   '<div class="row"><div>Năng lượng<b>'+Math.round(S.e)+'</b></div><div>Stress<b>'+Math.round(S.s)+'</b></div><div>Uy tín<b>'+Math.round(S.r)+'</b></div></div>'+
-   relDelta()+'<p class="sub">'+quote+'</p><button class="big" id="go">'+(S.day<4?'Ngủ một giấc, sang '+DAYS[S.day+1].name:'Xem kết quả cả tuần')+'</button>';
-  $('go').onclick=()=>{AU.click();
-    if(S.day>=4){finale(pickEnding());return;}
-    S.e=clamp(S.e+(S.ot?30:45),0,100);S.s=clamp(S.s-12,0,100);S.day++;save();showIntro();};
+   '<div class="row"><div>Năng lượng<b>'+shown.e+'</b></div><div>Stress<b>'+shown.s+'</b></div><div>Uy tín<b>'+shown.r+'</b></div></div>'+
+   relDelta()+'<p class="sub">'+quote+'</p>'+(last?'':'<p class="sub save">'+(saveOk?'Đã lưu tiến độ. Đóng tab rồi quay lại vẫn chơi tiếp được.':'Trình duyệt này không cho lưu, tiến độ sẽ mất khi đóng tab.')+'</p>')+'<button class="big" id="go">'+(last?'Xem kết quả cả tuần':'Ngủ một giấc, sang '+DAYS[S.day].name)+'</button>';
+  $('go').onclick=()=>{AU.click();if(last){finale(pickEnding());return;}showIntro();};
 }
 function relDelta(){const L=AFFN.map(n=>[n,Math.round(S.aff[n]-(S.aff0[n]??S.aff[n]))]).filter(x=>x[1]);if(!L.length)return '';
   return '<p><b>Quan hệ hôm nay:</b> '+L.map(([n,d])=>'<span class="'+(d>0?'up':'down')+'">'+PEOPLE[n].name+' '+(d>0?'+':'−')+Math.abs(d)+'</span>').join(' · ')+'</p>';}
@@ -900,7 +902,7 @@ const ENDINGS={
   probation:['Gia hạn thử việc','HR thông báo: "Em cần thêm thời gian để chứng minh bản thân." Thêm hai tháng nữa.']
 };
 function finale(kind){
-  if(S.mode==='end')return;S.mode='end';hud.hidden=true;dlg.style.display='none';scr.style.display='flex';
+  if(S.mode==='end')return;S.mode='end';clearSave();SAVED=null;hud.hidden=true;dlg.style.display='none';scr.style.display='flex';
   kind==='burnout'||kind==='fired'||kind==='probation'?AU.bad():AU.chord();
   const [t,d]=ENDINGS[kind];const st=S.st;
   scrin.innerHTML='<p class="sub">Kết thúc · '+DAYS[S.day].name+'</p><h1>'+t+'</h1><p>'+d+'</p>'+
@@ -910,7 +912,58 @@ function finale(kind){
   $('go').onclick=()=>{AU.click();resetGame();showIntro();};
 }
 function resetGame(){Object.assign(S,{day:0,e:80,s:20,r:50,fired:new Set(),used:new Set(),st:{coffee:0,meet:0,emoi:0,ot:0,ev:0},yog:false,aff:{boss:50,minh:50,linh:50,hanh:50,khoa:50,na:50,nam:50,phong:50,ngan:50},flags:{},haiN:0});save();}
-function save(){try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(()=>({day:S.day,e:S.e,s:S.s,r:S.r,st:S.st,aff:S.aff,flags:S.flags,used:[...S.used].filter(k=>k.startsWith('chain:')),yog:S.yog,haiN:S.haiN}));}catch(e){}}
+/* ===== LƯU / KHÔI PHỤC TIẾN ĐỘ =====
+   Phạm vi: checkpoint theo NGÀY. Không lưu giữa ngày, vì hai lý do:
+   - Kỹ thuật: trạng thái giữa ngày gồm vị trí người chơi, đường đi của 14 NPC,
+     hàng đợi sự kiện, hội thoại đang mở và tiến độ việc đang làm. Serialize
+     toàn bộ sẽ phức tạp và dễ sai.
+   - Thiết kế: lưu giữa ngày cho phép tải lại để thử lại lựa chọn vừa hỏng,
+     làm hỏng chính hệ thống hậu quả vốn là cốt lõi của game. */
+const SAVE_KEY='tofficegame.save.v1';
+let saveWarned=false,saveOk=false;
+function snapshot(){
+  return {v:1,day:S.day,e:S.e,s:S.s,r:S.r,st:S.st,aff:S.aff,flags:S.flags,
+          used:[...S.used],yog:S.yog,haiN:S.haiN,at:Date.now()};
+}
+function save(){
+  const d=snapshot();
+  try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(()=>d);}catch(e){}
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(d));saveOk=true;}
+  catch(e){
+    saveOk=false;
+    if(!saveWarned){saveWarned=true;
+      toast('Trình duyệt không cho lưu dữ liệu, nên tiến độ sẽ mất khi bạn đóng tab.','sys');}
+  }
+  return saveOk;
+}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
+function loadSave(){
+  try{const raw=localStorage.getItem(SAVE_KEY);return raw?validateSave(JSON.parse(raw)):null;}
+  catch(e){clearSave();return null;}
+}
+/* Dữ liệu lưu có thể hỏng, cũ phiên bản hoặc bị sửa tay.
+   Lọc từng trường, sai thì lùi về mặc định thay vì để game crash. */
+function validateSave(d){
+  if(!d||typeof d!=='object'||d.v!==1||typeof d.day!=='number'||!isFinite(d.day))return null;
+  const n=(x,def)=>typeof x==='number'&&isFinite(x)?clamp(x,0,100):def;
+  const o={day:clamp(Math.floor(d.day),0,DAYS.length-1),e:n(d.e,80),s:n(d.s,20),r:n(d.r,50),
+           st:{},aff:{},flags:{},used:[],yog:!!d.yog,haiN:0};
+  const st=d.st&&typeof d.st==='object'?d.st:{};
+  ['coffee','meet','emoi','ot','ev'].forEach(k=>{
+    o.st[k]=typeof st[k]==='number'&&isFinite(st[k])?Math.max(0,st[k]):0;});
+  const af=d.aff&&typeof d.aff==='object'?d.aff:{};
+  AFFN.forEach(k=>{o.aff[k]=typeof af[k]==='number'&&isFinite(af[k])?clamp(af[k],0,100):50;});
+  if(d.flags&&typeof d.flags==='object')
+    for(const k in d.flags){const v=d.flags[k];
+      if(typeof v==='number'&&isFinite(v))o.flags[k]=clamp(Math.floor(v),0,DAYS.length-1);}
+  if(Array.isArray(d.used))o.used=d.used.filter(x=>typeof x==='string').slice(0,400);
+  o.haiN=typeof d.haiN==='number'&&isFinite(d.haiN)?clamp(Math.floor(d.haiN),0,99):0;
+  return o;
+}
+function applySave(d){
+  Object.assign(S,{day:d.day,e:d.e,s:d.s,r:d.r,st:d.st,aff:d.aff,
+                   flags:d.flags,used:new Set(d.used),yog:d.yog,haiN:d.haiN,fired:new Set()});
+}
 
 /* ================= ĐIỀU KHIỂN ================= */
 const keys={};
@@ -991,15 +1044,20 @@ function loop(now){
 }
 
 /* ================= KHỞI ĐỘNG ================= */
+let SAVED=null;
 function boot(data){
-  if(data&&typeof data.day==='number'){Object.assign(S,{day:clamp(data.day,0,4),e:data.e,s:data.s,r:data.r,st:data.st||S.st,aff:data.aff||S.aff,flags:data.flags||{},used:new Set(data.used||[]),yog:!!data.yog,haiN:data.haiN||0});}
+  // data đến từ window.claude.hot (nạp lại nóng trong claude.ai), nếu không có thì đọc localStorage
+  const hot=data&&typeof data.day==='number'?validateSave(data):null;
   MK_Y=markTex('#f5c542','#14181f');MK_R=markTex('#ff3b4f','#ffffff');
   buildWorld();
   for(const id in PEOPLE)if(PEOPLE[id].look)NPCS[id]=new NPC(id);
   P.C=makeChar({shirt:0xf3f1ec,pants:0x2d3e50,hair:0x2b1d14,skin:0xf0c49e,tie:0x4aa3ff},'Bạn','#f5c542');
   for(const id in ZONES){const z=ZONES[id];if(!z.mk)continue;const m=new THREE.Mesh(new THREE.OctahedronGeometry(0.2),new THREE.MeshBasicMaterial({color:0xf5c542}));m.position.set(z.mk[0],z.mk[1],z.mk[2]);m.visible=false;scene.add(m);zoneMarks[id]=m;}
   resize();requestAnimationFrame(loop);
-  if(data&&typeof data.day==='number'&&data.day>0)showIntro();else showTitle();
+  // Nạp lại nóng trong claude.ai: vào thẳng ngày đang chơi, không cắt ngang người chơi.
+  if(hot&&hot.day>0){applySave(hot);showIntro();return;}
+  SAVED=loadSave();
+  showTitle();
 }
 function showTitle(){
   S.mode='menu';scr.style.display='flex';
@@ -1008,8 +1066,13 @@ function showTitle(){
    '<div class="row"><div>Năng lượng<b style="color:#c99a00">80</b>Cà phê để nạp</div><div>Stress<b style="color:#d4002a">20</b>Chạm 100 là xong</div><div>Uy tín<b style="color:#1f6fd1">50</b>Về 0 là mất việc</div></div>'+
    '<p><b>Những người bạn sẽ gặp:</b></p><div class="cast">'+cast+'</div>'+
    '<p class="keys">Mỗi lựa chọn được đồng nghiệp ghi nhớ và có thể quay lại "báo" bạn vào ngày sau. Nút hình người ở góc trên cho xem quan hệ.</p><p class="keys">'+(isTouch?'Kéo cần điều khiển bên trái để đi. Bấm nút vàng bên phải để tương tác.':'Di chuyển: W A S D hoặc phím mũi tên. Tương tác: E. Chọn đáp án: phím 1–3. Tạm dừng: Esc.')+' Dấu ! vàng là việc cần làm; dấu ! đỏ là ai đó đang mang rắc rối đến cho bạn.</p>'+
-   '<button class="big" id="go">Bắt đầu thứ Hai</button>';
-  $('go').onclick=()=>{AU.init();AU.resume();AU.click();showIntro();};
+   (SAVED&&SAVED.day>0
+     ? '<button class="big" id="cont">Chơi tiếp từ '+esc(DAYS[SAVED.day].name)+'</button>'
+       +'<button class="big ghost" id="go">Chơi lại từ thứ Hai</button>'
+       +'<p class="sub save">Tiến độ được lưu vào cuối mỗi ngày, ngay trên trình duyệt này.</p>'
+     : '<button class="big" id="go">Bắt đầu thứ Hai</button>');
+  if(SAVED&&SAVED.day>0)$('cont').onclick=()=>{AU.init();AU.resume();AU.click();applySave(SAVED);showIntro();};
+  $('go').onclick=()=>{AU.init();AU.resume();AU.click();if(SAVED)resetGame();showIntro();};
 }
 const fontsReady=(document.fonts&&document.fonts.ready)?Promise.race([document.fonts.load('800 40px "Be Vietnam Pro"').then(()=>document.fonts.ready).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]):Promise.resolve();
 fontsReady.then(()=>{
