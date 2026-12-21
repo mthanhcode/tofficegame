@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Văn phòng đáng sợ</title>
+<meta name="claude:search" content="Game mô phỏng 3D về một tuần làm việc văn phòng, chơi ngay trên trình duyệt và điện thoại. Người chơi đi lại trong văn phòng low-poly, làm việc ở bàn, đi họp, dùng máy in và xử lý các tình huống dở khóc dở cười do sếp, đồng nghiệp, nhân sự và IT gây ra. Mỗi lựa chọn ảnh hưởng tới năng lượng, stress và uy tín, dẫn tới nhiều kết thúc khác nhau. Giống một game mô phỏng đời sống công sở hài hước.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+  <div id="top">
+    <div style="display:flex;gap:8px;align-items:flex-start">
+      <div id="clock" class="card"><span id="dayname">Thứ Hai</span><b id="time">08:00</b></div>
+      <div id="stats" class="card">
+        <div class="st">Năng lượng <em id="ve">80</em><i><u id="be" style="background:var(--yel)"></u></i></div>
+        <div class="st">Stress <em id="vs">20</em><i><u id="bs" style="background:var(--red)"></u></i></div>
+        <div class="st">Uy tín <em id="vr">50</em><i><u id="br" style="background:var(--blu)"></u></i></div>
+      </div>
+    </div>
+    <div id="btns">
+      <button id="rel" aria-label="Quan hệ đồng nghiệp"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14c2.5 0 4.5 2 4.5 5"/></svg></button>
+      <button id="mute" aria-label="Bật/tắt âm thanh"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+      <button id="pause" aria-label="Tạm dừng"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+    </div>
+  </div>
+  <div id="tasks" class="card"><h3>Việc hôm nay <button id="tmin">Thu gọn</button></h3><ul id="tlist"></ul></div>
+  <div id="toasts"></div>
+  <div id="work" class="card"><span id="wname">Đang làm việc</span><i><u id="wbar"></u></i><small id="whelp">Di chuyển để đứng dậy</small></div>
+  <div id="hint" class="card"><kbd>E</kbd><span id="hintt"></span></div>
+  <div id="joy"><div id="knob"></div></div>
+  <button id="act">Tương tác</button>
+</div>
+
+
+<div id="dlg"><div class="box" role="dialog" aria-live="polite">
+  <div id="who"><i id="wav">S</i><div><b id="wnm">Anh Long</b><span id="wrl">Trưởng phòng</span></div></div>
+  <p id="dtext"></p><div id="fx"></div><div id="choices"></div>
+</div></div>
+
+
+<div id="scr"><div class="in" id="scrin">
+  <p class="sub">Đang tải văn phòng…</p>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="./js/main.js"></script>
+</body>
+</html>
