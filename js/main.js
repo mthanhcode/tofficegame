@@ -1,4 +1,15 @@
-
+/*! Văn phòng đáng sợ (tofficegame)
+ *  Copyright (C) 2026 mthanhcode
+ *
+ *  Chương trình này là phần mềm tự do: bạn được phát hành lại và/hoặc sửa đổi
+ *  theo các điều khoản của GNU Affero General Public License, do Free Software
+ *  Foundation công bố, phiên bản 3 hoặc (tuỳ bạn chọn) bất kỳ phiên bản sau nào.
+ *  Chương trình được phát hành với hy vọng có ích, nhưng KHÔNG CÓ BẢO HÀNH.
+ *  Xem GNU Affero General Public License để biết chi tiết: tệp LICENSE trong
+ *  dự án, hoặc <https://www.gnu.org/licenses/>.
+ *
+ *  Mã nguồn: https://github.com/mthanhcode/tofficegame
+ */
 {
 const $=id=>document.getElementById(id);
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -1070,7 +1081,9 @@ function showTitle(){
      ? '<button class="big" id="cont">Chơi tiếp từ '+esc(DAYS[SAVED.day].name)+'</button>'
        +'<button class="big ghost" id="go">Chơi lại từ thứ Hai</button>'
        +'<p class="sub save">Tiến độ được lưu vào cuối mỗi ngày, ngay trên trình duyệt này.</p>'
-     : '<button class="big" id="go">Bắt đầu thứ Hai</button>');
+     : '<button class="big" id="go">Bắt đầu thứ Hai</button>')
+   +'<p class="keys src">Phần mềm tự do theo giấy phép AGPL-3.0. '
+   +'<a href="https://github.com/mthanhcode/tofficegame" target="_blank" rel="noopener">Xem mã nguồn</a></p>';
   if(SAVED&&SAVED.day>0)$('cont').onclick=()=>{AU.init();AU.resume();AU.click();applySave(SAVED);showIntro();};
   $('go').onclick=()=>{AU.init();AU.resume();AU.click();if(SAVED)resetGame();showIntro();};
 }

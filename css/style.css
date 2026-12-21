@@ -83,6 +83,8 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #scr .row div{background:#e9e4d8;border-radius:12px;padding:8px 10px;font-size:13px;color:#5b6270}
 #scr .row b{display:block;font-size:24px;color:#14181f;line-height:1.1}
 #scr .keys{font-size:14px;color:#5b6270}
+#scr .keys.src{margin-top:14px;text-align:center}
+#scr .keys.src a{color:#14181f}
 #scr .big.ghost{margin-top:8px;background:transparent;color:#14181f;border:2px solid #14181f}
 #scr .sub.save{font-size:13px;margin-top:10px}
 #scr .rel{display:grid;gap:10px;margin:12px 0}

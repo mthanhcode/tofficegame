@@ -28,15 +28,14 @@ tofficegame/
 ```powershell
 git clone https://github.com/mthanhcode/tofficegame.git
 cd tofficegame
-git switch chore/phase3-quality-gate
 py -m http.server 8000
 ```
 
-Nếu đã clone repo: chạy `git fetch origin` rồi `git switch chore/phase3-quality-gate` (đảm bảo không có thay đổi local xung đột).
+Nếu đã clone từ trước: chạy `git pull` để lấy bản mới nhất.
 
 Mở http://localhost:8000/ trong trình duyệt. Nếu không có lệnh `py`, dùng `python -m http.server 8000` hoặc `python3 -m http.server 8000`. Có thể dùng Live Server mở `index.html` thay thế.
 
-Nhấn Ctrl+C trong terminal để dừng server. Không cần npm install, không cần bước biên dịch; đây là static web game. Khi branch được merge sau review, có thể chạy trực tiếp từ main.
+Nhấn Ctrl+C trong terminal để dừng server. Không cần npm install, không cần bước biên dịch; đây là static web game.
 
 ## Lưu tiến độ
 
@@ -89,4 +88,19 @@ node --check js/main.js
 node --test tests/*.test.cjs
 ```
 
-Bộ kiểm thử kiểm tra các hàm checkpoint và lớp khởi động bằng môi trường giả lập, không cần npm. Không thay thế việc chơi thử WebGL, cảm ứng, âm thanh hoặc regression đủ 5 ngày. Xem [roadmap và tiêu chí nghiệm thu](docs/ROADMAP.md).
+Bộ kiểm thử kiểm tra các hàm checkpoint và lớp khởi động bằng môi trường giả lập, không cần npm. Không thay thế việc chơi thử WebGL, cảm ứng, âm thanh hoặc regression đủ 5 ngày. Xem [roadmap và tiêu chí nghiệm thu](docs/ROADMAP.md) và [những việc còn treo](docs/BACKLOG.md).
+
+## Giấy phép
+
+Copyright (C) 2026 mthanhcode
+
+Mã nguồn phát hành theo **GNU Affero General Public License v3.0 trở lên** (AGPL-3.0-or-later), xem [LICENSE](LICENSE).
+
+Tóm tắt những gì điều đó có nghĩa:
+
+- Bạn được tự do dùng, đọc, sửa và phát hành lại dự án này.
+- Nếu bạn sửa rồi phát hành, bản sửa đó cũng phải theo AGPL.
+- **Quan trọng với game chạy trên web:** nếu bạn đăng một bản đã sửa lên mạng cho người khác chơi, bạn bắt buộc phải công khai mã nguồn bản sửa đó cho người chơi. Đây là điều khoản 13 của AGPL, và là lý do chọn giấy phép này thay vì GPL thường.
+- Không có bảo hành dưới bất kỳ hình thức nào.
+
+Dự án kèm theo [Three.js](https://threejs.org) r128 tại `js/vendor/three.min.js`, phát hành theo giấy phép MIT, bản quyền thuộc các tác giả Three.js. Thông báo giấy phép nằm sẵn trong chính tệp đó. MIT tương thích với AGPL nên việc kèm theo là hợp lệ.
