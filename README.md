@@ -28,11 +28,11 @@ tofficegame/
 ```powershell
 git clone https://github.com/mthanhcode/tofficegame.git
 cd tofficegame
-git switch refactor/separate-source
+git switch chore/phase3-quality-gate
 py -m http.server 8000
 ```
 
-Nếu đã clone repo: chạy `git fetch origin` rồi `git switch refactor/separate-source` (đảm bảo không có thay đổi local xung đột).
+Nếu đã clone repo: chạy `git fetch origin` rồi `git switch chore/phase3-quality-gate` (đảm bảo không có thay đổi local xung đột).
 
 Mở http://localhost:8000/ trong trình duyệt. Nếu không có lệnh `py`, dùng `python -m http.server 8000` hoặc `python3 -m http.server 8000`. Có thể dùng Live Server mở `index.html` thay thế.
 
@@ -46,9 +46,9 @@ Game lưu vào `localStorage` của trình duyệt, khoá `tofficegame.save.v1`.
 - Mở lại game sẽ thấy nút **Chơi tiếp từ [ngày]**, bên cạnh nút chơi lại từ đầu.
 - Chơi hết tuần thì bản lưu tự xoá, lần sau vào là ván mới.
 - Dữ liệu lưu hỏng hoặc sai phiên bản sẽ bị bỏ qua, game khởi động như ván mới thay vì lỗi.
-- Trình duyệt chặn `localStorage` (chế độ ẩn danh chẳng hạn) thì game vẫn chơi được bình thường, chỉ hiện một dòng báo là sẽ không lưu được.
+- Trình duyệt thực sự chặn `localStorage` thì game vẫn chơi được bình thường, chỉ hiện một dòng báo là sẽ không lưu được.
 
-Vì sao không lưu giữa ngày: trạng thái giữa ngày gồm vị trí người chơi, đường đi của 14 NPC, hàng đợi sự kiện và hội thoại đang mở, serialize rất dễ sai. Quan trọng hơn, lưu giữa ngày cho phép tải lại để thử lại lựa chọn vừa hỏng, làm hỏng chính hệ thống hậu quả vốn là cốt lõi của game.
+Vì sao không lưu giữa ngày: trạng thái giữa ngày gồm vị trí người chơi, đường đi của 14 NPC, hàng đợi sự kiện và hội thoại đang mở, serialize rất dễ sai. Lưu theo ngày hạn chế việc thử lại từng lựa chọn, nhưng vẫn có thể chơi lại từ đầu ngày.
 
 ## Điều khiển
 
@@ -61,7 +61,7 @@ Vì sao không lưu giữa ngày: trạng thái giữa ngày gồm vị trí ng�
 - Chuyển mã HTML gốc thành `index.html`, gom 4 khối CSS vào `css/style.css` và chuyển nguyên khối JavaScript vào `js/main.js`.
 - Giữ nguyên nội dung JS, thứ tự CSS, ID DOM, thuộc tính style nội tuyến, Three.js r128 và thứ tự nạp script.
 - Không thêm gameplay, không nâng cấp thư viện và không đưa ra tuyên bố cải thiện hiệu năng.
-- Tích hợp `window.claude.hot` được giữ nguyên; cơ chế lưu đó không phải lưu tiến độ độc lập trên trình duyệt thông thường.
+- Tích hợp `window.claude.hot` được giữ nguyên song song với localStorage; hành vi trong Claude cần được kiểm thử riêng.
 
 ## Checklist kiểm thử thủ công trước khi merge
 
@@ -76,6 +76,17 @@ Vì sao không lưu giữa ngày: trạng thái giữa ngày gồm vị trí ng�
 - [ ] Ngắt mạng hoàn toàn rồi mở lại: game vẫn chạy đủ.
 - [ ] Đổi tên `js/vendor/three.min.js`: hiện màn hình báo lỗi kèm nút Thử lại, không đứng im ở chữ "Đang tải".
 - [ ] Chơi hết một ngày, tải lại trang: có nút Chơi tiếp và vào đúng ngày, đúng chỉ số, đúng quan hệ.
-- [ ] Mở ở cửa sổ ẩn danh: game chạy được và báo không lưu được.
+- [ ] Chặn quyền ghi localStorage: game chạy được và báo không lưu được. Chế độ ẩn danh có thể vẫn lưu trong phiên.
 
 Các kiểm tra tĩnh không thay thế việc chơi thử trong trình duyệt. Bản refactor không chuyển sang ES modules hoặc sửa các lỗi vốn có.
+
+## Kiểm thử tự động (Phase 3)
+
+Với Node.js 22 trở lên, chạy tại thư mục dự án:
+
+```sh
+node --check js/main.js
+node --test tests/*.test.cjs
+```
+
+Bộ kiểm thử kiểm tra các hàm checkpoint và lớp khởi động bằng môi trường giả lập, không cần npm. Không thay thế việc chơi thử WebGL, cảm ứng, âm thanh hoặc regression đủ 5 ngày. Xem [roadmap và tiêu chí nghiệm thu](docs/ROADMAP.md).

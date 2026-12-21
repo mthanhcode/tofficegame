@@ -944,10 +944,10 @@ function loadSave(){
 /* Dữ liệu lưu có thể hỏng, cũ phiên bản hoặc bị sửa tay.
    Lọc từng trường, sai thì lùi về mặc định thay vì để game crash. */
 function validateSave(d){
-  if(!d||typeof d!=='object'||d.v!==1||typeof d.day!=='number'||!isFinite(d.day))return null;
+  if(!d||typeof d!=='object'||d.v!==1||!Number.isInteger(d.day)||d.day<0||d.day>=DAYS.length)return null;
   const n=(x,def)=>typeof x==='number'&&isFinite(x)?clamp(x,0,100):def;
-  const o={day:clamp(Math.floor(d.day),0,DAYS.length-1),e:n(d.e,80),s:n(d.s,20),r:n(d.r,50),
-           st:{},aff:{},flags:{},used:[],yog:!!d.yog,haiN:0};
+  const o={day:d.day,e:n(d.e,80),s:n(d.s,20),r:n(d.r,50),
+           st:{},aff:{},flags:{},used:[],yog:d.yog===true,haiN:0};
   const st=d.st&&typeof d.st==='object'?d.st:{};
   ['coffee','meet','emoi','ot','ev'].forEach(k=>{
     o.st[k]=typeof st[k]==='number'&&isFinite(st[k])?Math.max(0,st[k]):0;});
